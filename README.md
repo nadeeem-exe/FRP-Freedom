@@ -13,6 +13,10 @@ FRP Freedom is a Windows desktop application for authorized Android technicians 
 
 ## Quick start
 
+### Live demo
+
+Try the browser-only preview at **https://nadeeem-exe.github.io/FRP-Freedom/**. It uses synthetic sample data and does not access USB devices, run ADB/Fastboot, or send data to a backend.
+
 ```powershell
 py -3.12 -m venv .venv
 .\\.venv\\Scripts\\Activate.ps1

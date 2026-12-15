@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="FRP Freedom — authorized Android FRP diagnostics and recovery guidance. Interactive demo with simulated device data.">
+  <title>FRP Freedom — Live Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --panel: #111114;
+      --panel-2: #17171b;
+      --border: #29292f;
+      --muted: #9a9aa3;
+      --text: #f3f3f5;
+      --red: #ff3541;
+      --red-dark: #a81922;
+      --green: #64d59a;
+      --amber: #ffca70;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+    button, a { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    aside { padding: 22px 16px; background: #101013; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
+    .brand { padding: 3px 7px 22px; }
+    .brand-name { color: var(--red); font-size: 19px; font-weight: 850; letter-spacing: 1.4px; }
+    .brand-tag { color: var(--muted); font-size: 10px; margin-top: 6px; letter-spacing: .08em; }
+    nav { display: grid; gap: 6px; }
+    .nav { width: 100%; text-align: left; padding: 11px 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #d3d3d8; font-size: 13px; }
+    .nav:hover, .nav.active { background: #241215; border-color: #692027; color: #fff; }
+    .nav.active { box-shadow: inset 3px 0 var(--red); }
+    .side-note { margin-top: auto; padding: 13px; border: 1px solid #402126; border-radius: 8px; color: #d9bfc2; background: #1c1114; font-size: 11px; line-height: 1.6; }
+    main { min-width: 0; padding: 28px clamp(18px, 4vw, 52px); }
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+    h1 { font-size: clamp(24px, 3vw, 32px); margin: 0; letter-spacing: -.03em; }
+    .subtitle { color: var(--muted); margin: 7px 0 0; font-size: 13px; }
+    .demo-badge { border: 1px solid #735221; border-radius: 999px; padding: 7px 11px; color: #ffda95; background: #241c10; font-size: 11px; white-space: nowrap; }
+    .page { display: none; }
+    .page.active { display: block; animation: appear .18s ease-out; }
+    @keyframes appear { from { opacity: .4; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    .grid { display: grid; gap: 14px; }
+    .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 16px; }
+    .two-col { grid-template-columns: minmax(0, 1.35fr) minmax(250px, .8fr); }
+    .card { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 11px; padding: 18px; }
+    .card.alert { background: linear-gradient(135deg, #1d1114, #111114 65%); border-color: #632129; }
+    .metric { font-size: 28px; line-height: 1.1; color: var(--red); font-weight: 800; }
+    .metric-label { margin-top: 8px; color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+    h2 { margin: 0 0 14px; font-size: 16px; }
+    h3 { margin: 0 0 6px; font-size: 14px; }
+    p { color: #c5c5ca; line-height: 1.65; }
+    .muted { color: var(--muted); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .device { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .device strong { display: block; font-size: 14px; }
+    .device small { color: var(--muted); }
+    .status { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+    .button { border: 1px solid var(--border); background: var(--panel-2); padding: 10px 13px; border-radius: 7px; font-size: 12px; font-weight: 700; }
+    .button:hover { border-color: #b52832; background: #251417; }
+    .button.primary { border-color: var(--red-dark); background: #a71922; }
+    .button.primary:hover { background: #c3242e; }
+    .button:disabled { opacity: .48; cursor: not-allowed; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+    .notice { margin: 14px 0; padding: 11px 13px; border-left: 3px solid var(--amber); border-radius: 4px; background: #211b12; color: #f2d5a5; font-size: 12px; line-height: 1.55; }
+    .table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .table th, .table td { padding: 11px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    .table th { color: var(--muted); font-weight: 600; }
+    .table tr:last-child td { border-bottom: 0; }
+    .check { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; font-size: 13px; line-height: 1.5; }
+    .check input { accent-color: var(--red); margin-top: 2px; }
+    .result { min-height: 72px; white-space: pre-wrap; color: #d5d5da; font: 12px/1.65 ui-monospace, Consolas, monospace; }
+    .guidance { display: grid; gap: 10px; }
+    .guidance a { color: #ff727a; overflow-wrap: anywhere; }
+    .log { display: grid; gap: 0; }
+    .log-item { padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .log-item:last-child { border-bottom: 0; }
+    .log-item small { color: var(--muted); display: block; margin-top: 4px; }
+    footer { border-top: 1px solid var(--border); margin-top: 25px; padding-top: 14px; color: var(--muted); font-size: 11px; }
+    @media (max-width: 800px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { border-right: 0; border-bottom: 1px solid var(--border); padding: 12px; }
+      .brand { padding: 0 5px 10px; }
+      nav { display: flex; overflow-x: auto; }
+      .nav { white-space: nowrap; width: auto; }
+      .side-note { display: none; }
+      main { padding-top: 20px; }
+    }
+    @media (max-width: 580px) {
+      header { flex-direction: column; }
+      .metrics, .two-col { grid-template-columns: 1fr; }
+      .table { min-width: 570px; }
+      .table-wrap { overflow-x: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="brand-name">FRP FREEDOM</div>
+        <div class="brand-tag">AUTHORIZED DEVICE DIAGNOSTICS</div>
+      </div>
+      <nav aria-label="Demo pages">
+        <button class="nav active" data-page="dashboard">Dashboard</button>
+        <button class="nav" data-page="devices">Device Detection</button>
+        <button class="nav" data-page="information">Device Information</button>
+        <button class="nav" data-page="diagnostics">FRP Diagnostics</button>
+        <button class="nav" data-page="recovery">Recovery Assistant</button>
+        <button class="nav" data-page="logs">Diagnostic Logs</button>
+        <button class="nav" data-page="about">About</button>
+      </nav>
+      <div class="side-note"><strong>Safe demo mode</strong><br>Sample device only. This website does not connect to USB devices or execute ADB/Fastboot commands.</div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <h1 id="page-title">Professional Dashboard</h1>
+          <p class="subtitle" id="page-subtitle">A preview of authorized Android device diagnostics</p>
+        </div>
+        <span class="demo-badge">● LIVE DEMO · SIMULATED DATA</span>
+      </header>
+
+      <section class="page active" id="dashboard">
+        <div class="grid metrics">
+          <div class="card"><div class="metric">01</div><div class="metric-label">SAMPLE DEVICE</div></div>
+          <div class="card"><div class="metric" style="color:var(--green)">READY</div><div class="metric-label">DEMO STATUS</div></div>
+          <div class="card"><div class="metric" id="report-count">00</div><div class="metric-label">DEMO REPORTS</div></div>
+        </div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="row"><h2>Connected Device</h2><span class="status"><i class="dot"></i> Sample only</span></div>
+            <div class="device"><div><strong>Example Android Device</strong><small>SIMULATED-DEVICE-001 · ADB demo state</small></div><span class="muted">Android 15</span></div>
+            <div class="button-row"><button class="button primary" data-go="devices">View device details</button></div>
+          </div>
+          <div class="card alert"><h2>Safety first</h2><p>This preview uses synthetic information. FRP protection status is not inferred, and no account verification is bypassed.</p></div>
+        </div>
+        <div class="card" style="margin-top:14px"><h2>Recent activity</h2><div class="log" id="recent-log"><div class="log-item">Demo ready<small>Local browser preview · no device connection</small></div></div></div>
+      </section>
+
+      <section class="page" id="devices">
+        <div class="card">
+          <div class="row"><h2>Device Detection</h2><button class="button" id="scan-button">Refresh demo state</button></div>
+          <div class="notice">Demo simulation only: no USB scan or communication with a connected Android device occurs on this website.</div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Serial</th><th>Mode</th><th>Manufacturer</th><th>Model</th><th>Connection</th></tr></thead>
+            <tbody><tr><td>SIMULATED-DEVICE-001</td><td>ADB demo</td><td>Example</td><td>Demo Phone</td><td><span class="status">● Sample</span></td></tr></tbody>
+          </table></div>
+          <p class="muted">On the Windows desktop application, detection uses locally installed Android SDK Platform Tools.</p>
+        </div>
+      </section>
+
+      <section class="page" id="information">
+        <div class="card"><h2>Sample Device Information</h2><div class="table-wrap"><table class="table"><tbody>
+          <tr><th>Manufacturer</th><td>Example (simulated)</td></tr><tr><th>Model</th><td>Demo Phone</td></tr>
+          <tr><th>Android version</th><td>15 (sample)</td></tr><tr><th>Build number</th><td>DEMO.2026.01</td></tr>
+          <tr><th>Security patch</th><td>2026-01-05 (sample)</td></tr><tr><th>USB debugging</th><td>Not queried in web demo</td></tr>
+          <tr><th>Bootloader</th><td>Not queried in web demo</td></tr>
+        </tbody></table></div></div>
+      </section>
+
+      <section class="page" id="diagnostics">
+        <div class="card alert"><h2>FRP Diagnostics</h2><p>FRP is an Android anti-theft feature. A website cannot inspect protected device state; this demo only previews safe guidance and never attempts verification circumvention.</p>
+          <label class="check"><input type="checkbox" id="authorized"><span>I confirm that I own the device or am authorized to manage it. (Demo confirmation only)</span></label>
+          <button class="button primary" id="diagnose-button">Run simulated diagnostic</button>
+        </div>
+        <div class="card" style="margin-top:14px"><h2>Diagnostic result</h2><div class="result" id="diagnostic-result" aria-live="polite">No diagnostic has been run.</div></div>
+      </section>
+
+      <section class="page" id="recovery">
+        <div class="grid two-col">
+          <div class="card"><h2>Ownership checklist</h2>
+            <p><strong>Proof of purchase</strong><br><span class="muted">Keep a receipt or retailer record showing the device details.</span></p>
+            <p><strong>Associated account</strong><br><span class="muted">Recover access through the official account provider.</span></p>
+            <p><strong>Identity verification</strong><br><span class="muted">An authorized service center may request proof of identity and ownership.</span></p>
+            <div class="notice">Never share passwords, one-time codes, or identity documents with unofficial recovery services.</div>
+          </div>
+          <div class="card guidance"><h2>Official recovery resources</h2>
+            <div><strong>Google Account Recovery</strong><br><a href="https://accounts.google.com/signin/recovery" target="_blank" rel="noopener noreferrer">accounts.google.com/signin/recovery ↗</a></div>
+            <div><strong>Samsung Account</strong><br><a href="https://account.samsung.com" target="_blank" rel="noopener noreferrer">account.samsung.com ↗</a></div>
+            <div><strong>Manufacturer support</strong><br><span class="muted">Use your device maker’s official support site or service center.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="logs">
+        <div class="card"><div class="row"><h2>Diagnostic Logs</h2><button class="button" id="export-button">Export demo report</button></div>
+          <div class="notice">Only actions in this browser demo are listed. No device identifiers or personal information are collected or transmitted.</div>
+          <div class="log" id="log-list"><div class="log-item">Demo opened<small>Session only · sample data</small></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="about">
+        <div class="card"><h2>FRP Freedom — Android FRP Recovery &amp; Diagnostics Tool</h2>
+          <p>This live demo previews the desktop application interface. The full Windows application provides local, read-only ADB/Fastboot discovery, device metadata, diagnostic reports, and official recovery guidance.</p>
+          <p><strong>Safety boundaries</strong></p><ul>
+            <li>No credential collection or account verification bypass.</li><li>No exploits, flashing, erasing, or bootloader unlocking.</li>
+            <li>Device recovery guidance is intended only for owners and authorized technicians.</li>
+            <li>This demo runs entirely in your browser and does not send data to a backend.</li>
+          </ul><p class="muted">Version 1.0.0 · Public preview</p>
+        </div>
+      </section>
+      <footer>FRP Freedom demo · Synthetic device data · No backend, USB access, or device commands</footer>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const titles = {
+        dashboard: ["Professional Dashboard", "A preview of authorized Android device diagnostics"],
+        devices: ["Device Detection", "Simulated device discovery — no USB access in browser"],
+        information: ["Device Information", "Sample, non-identifying device properties"],
+        diagnostics: ["FRP Diagnostics", "Safe recovery guidance with explicit demo authorization"],
+        recovery: ["Recovery Assistant", "Official account recovery and ownership verification"],
+        logs: ["Diagnostic Logs", "Browser-session activity and demo report export"],
+        about: ["About FRP Freedom", "Authorized Android FRP recovery and diagnostics"],
+      };
+      const navButtons = [...document.querySelectorAll(".nav")];
+      const pages = [...document.querySelectorAll(".page")];
+      const logList = document.getElementById("log-list");
+      const recentLog = document.getElementById("recent-log");
+      let reportCount = 0;
+      function record(action) {
+        const item = document.createElement("div");
+        item.className = "log-item";
+        const time = new Date().toLocaleTimeString();
+        item.textContent = action;
+        const detail = document.createElement("small");
+        detail.textContent = `${time} · Browser demo only`;
+        item.append(detail);
+        logList.prepend(item);
+        recentLog.replaceChildren(item.cloneNode(true));
+      }
+      function showPage(id) {
+        if (!titles[id]) return;
+        pages.forEach(page => page.classList.toggle("active", page.id === id));
+        navButtons.forEach(button => button.classList.toggle("active", button.dataset.page === id));
+        document.getElementById("page-title").textContent = titles[id][0];
+        document.getElementById("page-subtitle").textContent = titles[id][1];
+        history.replaceState(null, "", `#${id}`);
+      }
+      navButtons.forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
+      document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.go)));
+      document.getElementById("scan-button").addEventListener("click", () => record("Sample device state refreshed"));
+      document.getElementById("diagnose-button").addEventListener("click", () => {
+        const result = document.getElementById("diagnostic-result");
+        if (!document.getElementById("authorized").checked) {
+          result.textContent = "Authorization required. Confirm device ownership or service authorization before continuing.";
+          record("Simulated diagnostic blocked — authorization not confirmed");
+          return;
+        }
+        result.textContent = "SIMULATED RESULT — no device was inspected.\n\nFRP state: Not verifiable from this browser demo.\nRecommended action: Use Google Account Recovery or contact the device manufacturer’s authorized service center.\nNo account verification bypass, device command, or change was performed.";
+        record("Simulated read-only diagnostic completed (sample data)");
+      });
+      document.getElementById("export-button").addEventListener("click", () => {
+        const payload = {
+          product: "FRP Freedom — Live Demo",
+          demo: true,
+          generatedAt: new Date().toISOString(),
+          device: { serial: "SIMULATED-DEVICE-001", model: "Demo Phone", androidVersion: "15 (sample)" },
+          note: "Synthetic sample data only. No real device was queried."
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "frp-freedom-demo-report.json";
+        link.click();
+        URL.revokeObjectURL(url);
+        reportCount++;
+        document.getElementById("report-count").textContent = String(reportCount).padStart(2, "0");
+        record("Synthetic demo report exported");
+      });
+      showPage(location.hash.slice(1) || "dashboard");
+    })();
+  </script>
+</body>
+</html>
