@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://github.com/nadeeem-exe/FRP-Freedom">
+    <img src="docs/banner.svg" alt="FRP Freedom — Android FRP diagnostics and authorized recovery guidance" width="100%">
+  </a>
+</p>
+
 # FRP Freedom – Android FRP Recovery & Diagnostics Tool
 
 FRP Freedom is a Windows desktop application for authorized Android technicians and repair professionals. It provides read-only ADB/Fastboot detection, device metadata diagnostics, ownership guidance, official recovery resources, local operation history, and exportable diagnostic reports.

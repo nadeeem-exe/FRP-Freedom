@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title description">
+  <title id="title">FRP Freedom</title>
+  <desc id="description">Android FRP diagnostics and authorized recovery guidance</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#09090b"/>
+      <stop offset="1" stop-color="#1b1013"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff3541"/>
+      <stop offset="1" stop-color="#a81922"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="24" fill="url(#background)"/>
+  <rect x="28" y="28" width="8" height="244" rx="4" fill="url(#accent)"/>
+  <circle cx="1070" cy="150" r="115" fill="#ff3541" opacity=".06"/>
+  <circle cx="1070" cy="150" r="82" fill="none" stroke="#ff3541" stroke-opacity=".26" stroke-width="2"/>
+  <path d="M1070 91l49 18v38c0 34-21 56-49 70-28-14-49-36-49-70v-38z" fill="#a81922" opacity=".48" stroke="#ff5963" stroke-width="3"/>
+  <path d="m1047 148 16 16 32-35" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+  <text x="76" y="125" fill="#ff4853" font-family="Segoe UI,Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="5">AUTHORIZED ANDROID DEVICE MANAGEMENT</text>
+  <text x="72" y="190" fill="#f5f5f7" font-family="Segoe UI,Arial,sans-serif" font-size="56" font-weight="800" letter-spacing="1">FRP FREEDOM</text>
+  <text x="77" y="230" fill="#b9b9c1" font-family="Segoe UI,Arial,sans-serif" font-size="20">FRP Diagnostics · Official Recovery Guidance · Read-only Device Checks</text>
+</svg>
