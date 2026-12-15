@@ -1,0 +1,1 @@
+"""FRP Freedom application package."""
